@@ -9,6 +9,8 @@ import { api } from "@convex/_generated/api";
 import { SectionBody } from "@/components/SectionBody";
 import { AnalysisToolbar } from "@/components/AnalysisToolbar";
 import { AnalysisContent, type DisplayAnalysis } from "@/components/AnalysisContent";
+import { DownloadModal, DownloadsIndex } from "@/components/DownloadModal";
+import type { DownloadApp } from "@/config/downloads";
 import {
   buildCitationContextFromRows,
   collectCitationRefs,
@@ -306,6 +308,7 @@ export function PortfolioHome({
   // Cold-load anchor: seeded into pendingAnchor at mount so the retry
   // effect handles it — no state-setting effect needed.
   const [pendingAnchor, setPendingAnchor] = useState<string | null>(route.hash);  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [downloadApp, setDownloadApp] = useState<DownloadApp | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const shellRef = useRef(shell);
   const runIdRef = useRef(0);
@@ -853,6 +856,7 @@ export function PortfolioHome({
                       )
                     }
                     onOpenDetail={(slug) => openView({ view: "caseStudyDetail", slug })}
+                    onOpenDownload={(app) => setDownloadApp(app)}
                   />
                 ) : null}
               </div>
@@ -940,6 +944,10 @@ export function PortfolioHome({
             ? "Analysis ready"
             : announce}
         </p>
+
+        {downloadApp ? (
+          <DownloadModal app={downloadApp} onClose={() => setDownloadApp(null)} />
+        ) : null}
       </div>
     </main>
   );
@@ -1051,6 +1059,7 @@ function ExpandedView({
   profile,
   onBack,
   onOpenDetail,
+  onOpenDownload,
 }: {
   view: ShellView;
   caseStudies: PublishedStudy[] | undefined;
@@ -1058,6 +1067,7 @@ function ExpandedView({
   profile: ProfileData;
   onBack: () => void;
   onOpenDetail: (slug: string) => void;
+  onOpenDownload: (app: DownloadApp) => void;
 }) {
   const isProfileView = view === "howIWork" || view === "profile";
   const title =
@@ -1095,9 +1105,7 @@ function ExpandedView({
           ))}
         </div>
       ) : view === "downloads" ? (
-        <div className="expanded-copy">
-          <p>Downloadable materials will be available here.</p>
-        </div>
+        <DownloadsIndex onOpen={onOpenDownload} />
       ) : (
         <div className="expanded-sections">
           {detail?.caseStudy ? (
